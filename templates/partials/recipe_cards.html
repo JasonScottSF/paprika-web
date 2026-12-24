@@ -15,7 +15,6 @@
       <div class="card-stars">
         {% if r.ZRATING and r.ZRATING > 0 %}{{ r.ZRATING | stars }}{% else %}<span style="color:var(--text-faint)">☆☆☆☆☆</span>{% endif %}
       </div>
-      {% if r.source_domain %}<div class="card-source">{{ r.source_domain }}</div>{% endif %}
       {% set time = r.ZTOTALTIME or r.ZCOOKTIME or r.ZPREPTIME %}
       {% if time %}<div class="card-time">{{ time }}</div>{% endif %}
     </div>

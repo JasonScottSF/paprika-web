@@ -257,7 +257,6 @@ button { cursor: pointer; font: inherit; border: none; background: none; color: 
   white-space: nowrap;
 }
 .row-stars { color: var(--accent); font-size: .78rem; letter-spacing: 1px; margin-bottom: 2px; line-height: 1; }
-.row-source { font-size: .75rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .row-time {
   font-size: .75rem;
@@ -299,7 +298,6 @@ button { cursor: pointer; font: inherit; border: none; background: none; color: 
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .card-stars { color: var(--accent); font-size: .76rem; letter-spacing: 1px; }
-.card-source { font-size: .72rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-time { font-size: .72rem; color: var(--text-faint); margin-top: auto; }
 
 /* ── Empty state ──────────────────────────────────────────────────────────── */

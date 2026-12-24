@@ -17,7 +17,6 @@
       {% else %}
         <div class="row-stars" style="color:var(--text-faint)">☆☆☆☆☆</div>
       {% endif %}
-      <div class="row-source">{{ r.source_domain }}</div>
     </div>
     {% set time = r.ZTOTALTIME or r.ZCOOKTIME or r.ZPREPTIME %}
     {% if time %}

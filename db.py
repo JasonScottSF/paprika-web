@@ -77,12 +77,9 @@ def _enrich(row) -> dict:
     d["photo_url"] = _photo_url(d.get("ZUID"), d.get("ZPHOTOLARGE") or d.get("ZPHOTO"))
     d["thumb_url"] = _photo_url(d.get("ZUID"), d.get("ZPHOTO"))
     d["categories_list"] = [c for c in (d.get("categories") or "").split("||") if c]
-    src = d.get("ZSOURCEURL") or ""
-    try:
-        from urllib.parse import urlparse
-        d["source_domain"] = urlparse(src).netloc.replace("www.", "") if src else (d.get("ZSOURCE") or "")
-    except Exception:
-        d["source_domain"] = d.get("ZSOURCE") or ""
+    # This site is public: where a recipe came from never leaves this function.
+    d.pop("ZSOURCE", None)
+    d.pop("ZSOURCEURL", None)
     return d
 
 
@@ -197,7 +194,7 @@ def autocomplete_ingredients(q: str, limit: int = 12) -> list[str]:
 _LIST_SELECT = """
     SELECT r.Z_PK, r.ZUID, r.ZNAME, r.ZPHOTO, r.ZPHOTOLARGE, r.ZRATING,
            r.ZTOTALTIME, r.ZPREPTIME, r.ZCOOKTIME, r.ZSERVINGS,
-           r.ZONFAVORITES, r.ZSOURCE, r.ZSOURCEURL,
+           r.ZONFAVORITES,
            GROUP_CONCAT(c.ZNAME, "||") AS categories
     FROM ZRECIPE r
     LEFT JOIN recipe_categories jc ON jc.recipe_pk = r.Z_PK
@@ -303,7 +300,7 @@ def suggest_recipes(ingredients: list[str], mode: str = "best") -> list[dict]:
         sql = f"""
             SELECT r.Z_PK, r.ZUID, r.ZNAME, r.ZPHOTO, r.ZPHOTOLARGE,
                    r.ZRATING, r.ZTOTALTIME, r.ZPREPTIME, r.ZCOOKTIME,
-                   r.ZSERVINGS, r.ZINGREDIENTS, r.ZSOURCEURL, r.ZSOURCE,
+                   r.ZSERVINGS, r.ZINGREDIENTS,
                    ({score_cases}) AS match_score
             FROM ZRECIPE r
             WHERE r.ZINTRASH = 0 AND ({where})
@@ -321,12 +318,6 @@ def suggest_recipes(ingredients: list[str], mode: str = "best") -> list[dict]:
             ingr_text = (d.get("ZINGREDIENTS") or "").lower()
             d["matched"] = [i for i in ingredients if i.lower() in ingr_text]
             d["unmatched"] = [i for i in ingredients if i.lower() not in ingr_text]
-            try:
-                from urllib.parse import urlparse
-                src = d.get("ZSOURCEURL") or ""
-                d["source_domain"] = urlparse(src).netloc.replace("www.", "") if src else (d.get("ZSOURCE") or "")
-            except Exception:
-                d["source_domain"] = ""
             result.append(d)
         return result
     finally:

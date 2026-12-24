@@ -48,7 +48,6 @@
     <div class="row-info">
       <div class="row-name">{{ r.ZNAME }}</div>
       <div class="row-stars">{% if r.ZRATING and r.ZRATING > 0 %}{{ r.ZRATING | stars }}{% else %}<span style="color:var(--text-faint)">☆☆☆☆☆</span>{% endif %}</div>
-      <div class="row-source">{{ r.source_domain }}</div>
     </div>
     {% set time = r.ZTOTALTIME or r.ZCOOKTIME or r.ZPREPTIME %}
     {% if time %}<div class="row-time">{{ time }}</div>{% endif %}
