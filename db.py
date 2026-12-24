@@ -39,7 +39,30 @@ def _connect():
         raise FileNotFoundError(f"Paprika database not found at {DB_PATH}")
     conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
+    _add_recipe_categories_view(conn)
     return conn
+
+
+def _add_recipe_categories_view(conn) -> None:
+    """Give the recipe/category join table a fixed name for this connection.
+
+    Core Data puts entity numbers in its name and columns (Z_12CATEGORIES with
+    Z_12RECIPES, Z_13CATEGORIES) and renumbers them when a Paprika update adds
+    entities, so they are looked up, never hard-coded.
+    """
+    for (table,) in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
+        if not re.fullmatch(r"Z_\d+(CATEGORIES|RECIPES)", table):
+            continue
+        cols = [c["name"] for c in conn.execute(f"PRAGMA table_info({table})")]
+        recipe = next((c for c in cols if re.fullmatch(r"Z_\d+RECIPES\d*", c)), None)
+        category = next((c for c in cols if re.fullmatch(r"Z_\d+CATEGORIES\d*", c)), None)
+        if recipe and category:
+            conn.execute(
+                "CREATE TEMP VIEW recipe_categories AS "
+                f"SELECT {recipe} AS recipe_pk, {category} AS category_pk FROM {table}"
+            )
+            return
+    raise RuntimeError("Paprika database has no recipe/category table; its layout has changed")
 
 
 def _photo_url(recipe_uid: Optional[str], photo: Optional[str]) -> Optional[str]:
@@ -177,8 +200,8 @@ _LIST_SELECT = """
            r.ZONFAVORITES, r.ZSOURCE, r.ZSOURCEURL,
            GROUP_CONCAT(c.ZNAME, "||") AS categories
     FROM ZRECIPE r
-    LEFT JOIN Z_12CATEGORIES jc ON jc.Z_12RECIPES = r.Z_PK
-    LEFT JOIN ZRECIPECATEGORY c ON c.Z_PK = jc.Z_13CATEGORIES
+    LEFT JOIN recipe_categories jc ON jc.recipe_pk = r.Z_PK
+    LEFT JOIN ZRECIPECATEGORY c ON c.Z_PK = jc.category_pk
     WHERE r.ZINTRASH = 0
 """
 
@@ -202,7 +225,7 @@ def get_recipes(
         params: list = []
 
         if category_pk is not None:
-            sql += " AND jc.Z_13CATEGORIES = ?"
+            sql += " AND jc.category_pk = ?"
             params.append(category_pk)
         if favorites:
             sql += " AND r.ZONFAVORITES = 1"
@@ -228,8 +251,8 @@ def get_recipe(uid: str) -> Optional[dict]:
         sql = """
             SELECT r.*, GROUP_CONCAT(c.ZNAME, "||") AS categories
             FROM ZRECIPE r
-            LEFT JOIN Z_12CATEGORIES jc ON jc.Z_12RECIPES = r.Z_PK
-            LEFT JOIN ZRECIPECATEGORY c ON c.Z_PK = jc.Z_13CATEGORIES
+            LEFT JOIN recipe_categories jc ON jc.recipe_pk = r.Z_PK
+            LEFT JOIN ZRECIPECATEGORY c ON c.Z_PK = jc.category_pk
             WHERE r.ZUID = ?
             GROUP BY r.Z_PK
         """
@@ -246,8 +269,8 @@ def get_categories() -> list[sqlite3.Row]:
             SELECT c.Z_PK, c.ZNAME,
                    COUNT(DISTINCT r.Z_PK) AS count
             FROM ZRECIPECATEGORY c
-            LEFT JOIN Z_12CATEGORIES jc ON jc.Z_13CATEGORIES = c.Z_PK
-            LEFT JOIN ZRECIPE r ON r.Z_PK = jc.Z_12RECIPES AND r.ZINTRASH = 0
+            LEFT JOIN recipe_categories jc ON jc.category_pk = c.Z_PK
+            LEFT JOIN ZRECIPE r ON r.Z_PK = jc.recipe_pk AND r.ZINTRASH = 0
             GROUP BY c.Z_PK
             ORDER BY c.ZNAME
         """

@@ -354,10 +354,6 @@ button { cursor: pointer; font: inherit; border: none; background: none; color: 
   color: var(--accent-blue); border-radius: 20px; padding: 2px 9px; font-weight: 600;
 }
 
-.recipe-source { font-size: .8rem; color: var(--text-muted); margin-bottom: 20px; }
-.recipe-source a { color: var(--accent-blue); }
-.recipe-source a:hover { text-decoration: underline; }
-
 .recipe-body {
   display: grid; grid-template-columns: 260px 1fr;
   gap: 28px; padding: 20px 24px; align-items: start;
