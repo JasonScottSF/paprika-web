@@ -105,8 +105,6 @@ def _recipe_json(r: dict) -> dict:
         "difficulty": r.get("ZDIFFICULTY") or None,
         "rating": r.get("ZRATING") or 0,
         "categories": r.get("categories_list") or [],
-        "source": r.get("ZSOURCE") or r.get("source_domain") or None,
-        "source_url": r.get("ZSOURCEURL") or None,
         "description": r.get("ZDESCRIPTIONTEXT") or None,
         "notes": r.get("ZNOTES") or None,
         "ingredients": _lines(r.get("ZINGREDIENTS")),

@@ -123,7 +123,6 @@
               <span class="suggest-stars">{% if r.ZRATING and r.ZRATING > 0 %}{{ r.ZRATING | stars }}{% else %}<span style="color:var(--text-faint)">☆☆☆☆☆</span>{% endif %}</span>
               {% set time = r.ZTOTALTIME or r.ZCOOKTIME or r.ZPREPTIME %}
               {% if time %}<span class="suggest-time">{{ time }}</span>{% endif %}
-              {% if r.source_domain %}<span class="suggest-time">{{ r.source_domain }}</span>{% endif %}
             </div>
           </div>
           <div class="match-score-badge">

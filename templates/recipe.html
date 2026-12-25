@@ -48,17 +48,6 @@
       {% endfor %}
     </div>
     {% endif %}
-
-    {% if recipe.ZSOURCE or recipe.ZSOURCEURL %}
-    <div class="recipe-source">
-      Source:
-      {% if recipe.ZSOURCEURL %}
-        <a href="{{ recipe.ZSOURCEURL }}" target="_blank" rel="noopener">{{ recipe.ZSOURCE or recipe.source_domain }}</a>
-      {% else %}
-        {{ recipe.ZSOURCE }}
-      {% endif %}
-    </div>
-    {% endif %}
   </div>
 
   <div class="recipe-body">
