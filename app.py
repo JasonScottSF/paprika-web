@@ -218,7 +218,8 @@ async def recipe_detail(request: Request, uid: str):
 
 # ── Ingredient browsing ──────────────────────────────────────────────────────
 
-@app.get("/ingredient/{name}", response_class=HTMLResponse)
+# :path because ingredients contain slashes ("1/2 cup basil"), which {name} alone never matches
+@app.get("/ingredient/{name:path}", response_class=HTMLResponse)
 async def ingredient_detail(request: Request, name: str):
     decoded = urllib.parse.unquote(name)
     recipe_list = db.get_recipes(ingredient=decoded, sort="rating")
